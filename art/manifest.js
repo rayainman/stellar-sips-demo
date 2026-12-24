@@ -244,5 +244,41 @@ const ART = {
    }
   }
  },
- "common": {}
+ "common": {
+  "milk-cloud": [
+   "art/common/milk-cloud.webp",
+   900,
+   400
+  ],
+  "milk-world": [
+   "art/common/milk-world.webp",
+   1920,
+   940
+  ],
+  "place-beach": [
+   "art/common/place-beach.webp",
+   1600,
+   1200
+  ],
+  "place-canyon": [
+   "art/common/place-canyon.webp",
+   1600,
+   1200
+  ],
+  "place-inn": [
+   "art/common/place-inn.webp",
+   1600,
+   1200
+  ],
+  "place-mill": [
+   "art/common/place-mill.webp",
+   1600,
+   1200
+  ],
+  "place-ranch": [
+   "art/common/place-ranch.webp",
+   1600,
+   1200
+  ]
+ }
 };

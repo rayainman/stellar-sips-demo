@@ -1,0 +1,8 @@
+/* 首頁:會懸浮的飛船與開場的斷線。畫面在 home.js */
+#sky,#cord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.homeGl .homeBg{display:none}
+#ride{position:absolute;inset:0;pointer-events:none;will-change:transform}#ride button{pointer-events:auto}
+#ride.asleep .spot,#ride.asleep .doorspot,#ride.asleep #cha{display:none}
+#plug,#socket{width:96px;height:96px;border-radius:50%;touch-action:none}#plug{cursor:grab}#plug:active{cursor:grabbing}
+.it>#plug,.it>#socket{translate:-50% 50%}
+#ride .spot small{text-shadow:0 0 4px #2a1838,0 1px 6px #2a1838,0 0 12px #2a1838}

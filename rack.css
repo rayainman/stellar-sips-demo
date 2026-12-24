@@ -1,0 +1,34 @@
+/* 材料櫃 */
+#rack{position:absolute;z-index:0;touch-action:none;color:#fff3d6;transition:filter .35s}#rack.low{z-index:3}
+#rack::before{content:"";position:absolute;inset:calc(var(--crown)*.5) 0 -10px;border-radius:14px;background:linear-gradient(90deg,#7a4632,#b06c43 6%,#8a4d35 94%,#643826);border:4px solid #4a2a2e;box-shadow:0 12px 18px #0005}
+#rack.low::before{border-radius:16px 16px 0 0;inset:calc(var(--crown)*.4) -4px 0}
+#rack.over::before{box-shadow:0 0 0 4px #ffe28a,0 0 26px 6px #ffd98c}
+.rk-crown{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:96%;height:var(--crown);margin:0 auto;padding:0 18px!important;border-radius:12px;background:#6a3a2b;border:4px solid #4a2a2e!important;box-shadow:inset 0 2px 0 #ffffff2e,0 3px 6px #0004;font-size:max(14px,calc(var(--fs) + 2px));line-height:1;white-space:nowrap}
+button.rk-crown{min-width:190px;touch-action:none}button.rk-crown::after{content:"";position:absolute;inset:-6px -80px}
+.rk-dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#fff0 45%),var(--now,#8fae5c);box-shadow:0 0 0 2px #fff3d6;flex:none}
+.rk-pips{display:flex;gap:4px}.rk-pips i{width:6px;height:6px;border-radius:50%;background:#fff3d64d}.rk-pips .on{background:#ffd27a}
+.rk-chev{width:18px!important;flex:none;transition:transform .25s}#rk-open[aria-expanded=true] .rk-chev{transform:rotate(180deg)}
+.rk-drum{position:absolute;top:var(--crown);left:10px;right:calc(var(--cord) + 4px);overflow:hidden;border-radius:10px;border:4px solid #4a2a2e;background:linear-gradient(#2a1719,#5d3528 32%,#6f4130 50%,#5d3528 68%,#2a1719)}
+.rk-shade{position:absolute;inset:0;z-index:10;pointer-events:none;background:linear-gradient(#1c0d12c7,#1c0d1200 17% 86%,#1c0d1299);box-shadow:inset 0 0 14px #1c0d1288}
+.rk-row{position:absolute;left:0;right:0;top:calc(50% - var(--rh)/2);height:var(--rh);display:flex;justify-content:center;will-change:transform}
+.rk-board{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fs)*2.5 + 6px);background:linear-gradient(#e0a96f 0 5px,#4a2a2e 5px 8px,#a9683f 8px);border-bottom:5px solid var(--tint)}
+.rk-cell{position:relative;flex:0 0 var(--cw);height:100%;touch-action:none}
+.rk-pic{position:absolute;left:50%;bottom:calc(var(--fs)*2.5 + 3px);width:var(--jw);margin-left:calc(var(--jw)/-2);transform-origin:50% 100%;transition:transform .14s}
+.rk-cell small{position:absolute;inset:auto 1px 6px;height:calc(var(--fs)*2.2);display:grid;place-items:center;font-size:var(--fs);line-height:1.08;text-align:center;text-shadow:0 1px 2px #000c;pointer-events:none}
+:lang(en) .rk-cell small{font-size:calc(var(--fs) - 1px)}
+.rk-jar.up .rk-pic{transform:translateY(-6px) scale(1.06)}
+@media(hover:hover){.rk-jar:not(.unk):not(.out):hover .rk-pic{transform:translateY(-4px)}}
+.rk-jar.gone .jr,.rk-jar.out .jr{visibility:hidden}.rk-jar.out .rk-pic::after{content:"";position:absolute;inset:auto 6% 0;height:22%;border-radius:50%;border:2px dashed #ffe2a4a6;background:#1c0d1255}.rk-jar.out small{opacity:.6}
+.rk-jar.unk small{opacity:.75}.rk-jar .shadow{filter:brightness(0);opacity:.5}
+.rk-jar.new .rk-pic{filter:drop-shadow(0 0 5px #fff2c8) drop-shadow(0 0 12px #ffd98c)}
+.rk-jar:focus-visible{outline-offset:-5px}
+.nt{position:absolute;right:-7%;top:20%;min-width:1.75em;padding:0 .35em;border-radius:1em;background:#fff8ee;color:#4a2a2e;border:2px solid #4a2a2e;font-weight:400;font-size:15px;line-height:1.45;text-align:center;text-shadow:none}.rk-pic .nt{font-size:var(--fs)}.nt.no{background:#f3b7a8}
+#rk-cord{position:absolute;right:4px;top:var(--crown);width:var(--cord);height:60%;min-width:0;touch-action:none;--p:0px}#rk-cord::after{content:"";position:absolute;inset:0 -6px -20px -4px}
+.rk-chain{position:absolute;left:50%;top:4px;height:calc(52% + var(--p));width:4px;margin-left:-2px;background:repeating-linear-gradient(#ffe2a4 0 5px,#4a2a2e 5px 8px)}
+#rk-cord svg{position:absolute;left:50%;top:calc(52% + var(--p));width:min(36px,100%);translate:-50% 0;filter:drop-shadow(0 3px 2px #0006)}
+.rk-fly{position:fixed;left:0;top:0;z-index:7;pointer-events:none;will-change:transform;filter:drop-shadow(0 10px 7px #0006)}
+/* 桌上的罐子 */
+.jar small{white-space:normal!important;width:var(--lw);font-size:var(--ls,15px)!important;line-height:1.12!important;transition:opacity .2s}.jar.dry .jr{opacity:.7}.jr{position:relative}
+#world.racked .jar small,#world.racked #cup small,#world.racked .extra{opacity:0;pointer-events:none}#world.racked .extra *{pointer-events:none}
+#world:has(#pop) #rack:not(.low){filter:brightness(.5) saturate(.8)}#world.busy #rack:not(.low){filter:brightness(.8)}
+@media(prefers-reduced-motion:reduce){#rack,.rk-pic,.rk-chev{transition:none}}

@@ -1,4 +1,4 @@
-# Stellar Sips 飲料精靈（試玩版）
+# Stellar Sips（試玩版）
 
 試玩：https://rayainman.github.io/stellar-sips-demo/
 

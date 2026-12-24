@@ -9,7 +9,7 @@ const pic = id => MINE[S.look + '/' + id] || ART.styles[S.look].pics[id] || ART.
 const art = (id, drawn) => { const p = pic(id); return p ? `<img src="${p[0]}" alt="" draggable="false">` : drawn(); };
 const styleOfLook = () => ART.styles[S.look];
 // 發光點的位置:玩家拖過的優先
-const spotAt = (scene, id) => S.spots[S.look]?.[scene]?.[id] || styleOfLook()[scene][id];
+const spotAt = (scene, id) => S.spots[S.look]?.[scene]?.[id] || styleOfLook()[scene][id] || PLANET.pin(PLANET.of(id), id);
 // 走進某個地方時,世界圖的取景:[左 %, 上 %, 放大]
 const CROP = { forest: [0, 0, 1.5], meadow: [38, 100, 1.7], hill: [100, 12, 1.6], lake: [88, 100, 1.5], old: [26, 0, 2], cave: [0, 90, 2.2] };
 const MAT_ART = {
@@ -17,6 +17,10 @@ const MAT_ART = {
   berry: `<path d="M30 10l6 11 13 2-9 10 2 13-12-6-12 6 2-13-9-10 13-2z" fill="#f0708f" ${INK}/><path d="M30 12c-3-7-9-8-13-6 2 6 7 8 13 6 6 2 11 0 13-6-5-2-10-1-13 6z" fill="#7fae58" stroke="${C}" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="29" r="3" fill="#fff" opacity=".8"/>`,
   camellia: `<g fill="#fbe3ee" ${INK}><circle cx="30" cy="16" r="11"/><circle cx="16" cy="27" r="11"/><circle cx="44" cy="27" r="11"/><circle cx="21" cy="43" r="11"/><circle cx="39" cy="43" r="11"/></g><circle cx="30" cy="31" r="10" fill="#ffd27a"/>`,
   dew: `<path d="M30 6c14 18 18 26 18 33a18 18 0 0 1-36 0c0-7 4-15 18-33z" fill="#a5e6e0" ${INK}/><path d="M22 40q1 8 9 9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  milk: `<path d="M13 47Q2 45 4 34q1-9 11-9 1-14 15-16 14-1 17 12 11 0 11 12 0 13-12 14z" fill="#fff6e4" ${INK}/><path d="M12 42q18 5 36 0M9 34q2-4 7-4" stroke="#e8c79c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M31 34q-7 0-6-7 1-8 9-7 9 1 7 11-2 9-13 8" stroke="${C}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 17q4-4 9-5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  pearl: `<circle cx="37" cy="21" r="14" fill="#7d4c3f" ${INK}/><circle cx="20" cy="33" r="15" fill="#6b4238" ${INK}/><circle cx="41" cy="42" r="13" fill="#59342d" ${INK}/><g fill="#fff3d8"><circle cx="32" cy="16" r="3.4"/><circle cx="14" cy="27" r="4"/><circle cx="37" cy="37" r="3"/></g><path d="M24 40l1.6 3 3.4.5-2.5 2.300.7 3.400-3.200-1.700-3 1.700.6-3.400-2.500-2.300 3.400-.5z" fill="#ffd98c"/><path d="M10 40q4 6 10 5" stroke="#b27a62" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  caramel: `<path d="M30 4L49 19 45 45 28 56 11 42 13 17z" fill="#e39534" ${INK}/><path d="M30 6L26 26 12 41 14 18z" fill="#ffd27e"/><path d="M27 26L46 20 44 44 28 54z" fill="#bd6a24"/><path d="M27 26L30 7 47 20z" fill="#f4b04e"/><path d="M30 4L49 19 45 45 28 56 11 42 13 17z" fill="none" ${INK}/><path d="M19 20l-1 9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  fizz: `<path d="M5 53Q14 35 28 28" stroke="#e8f6ff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".8"/><circle cx="35" cy="24" r="18" fill="#a9d8ff" ${INK}/><path d="M36 13l3.400 7 7.600 1-5.500 5.300 1.400 7.500-6.900-3.600-6.800 3.600 1.300-7.500-5.500-5.300 7.700-1z" fill="#fff2b0" stroke="${C}" stroke-width="2.500" stroke-linejoin="round"/><circle cx="14" cy="38" r="5" fill="#d8f0ff" stroke="${C}" stroke-width="3"/><circle cx="24" cy="50" r="3.500" fill="#d8f0ff" stroke="${C}" stroke-width="2.500"/><path d="M23 17q3-6 9-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
 };
 const matSvg = id => `<svg viewBox="0 0 60 60" aria-hidden="true">${MAT_ART[id]}</svg>`;
 function jarSvg(id, n) {
@@ -31,9 +35,11 @@ function blend(c) { const n = totalOf(c), v = idsOf(c).map(i => [[1, 3, 5].map(k
 function cupSvg(c, straw) {
   let y = 178, h = ''; const u = 'c' + ++uid, g = 'M24 26h122l-13 142q-1 14-15 14H52q-14 0-15-14z';
   const all = totalOf(c); if (all) { let at = 0, st = ''; for (const id of idsOf(c)) { st += `<stop offset="${(at + c[id] / 2) / all}" stop-color="${MATS[id].color}"/>`; at += c[id]; } y -= all / PARTS * 138; h = `<linearGradient id="${u}g" x1="0" y1="1" x2="0" y2="0">${st}</linearGradient><path d="M10 ${y + 4}q20-7 40 0t40 0 40 0 40 0V187H10z" fill="url(#${u}g)"/>`; }
-  return `<svg viewBox="0 -34 170 222" aria-hidden="true"><clipPath id="${u}"><path d="${g}"/></clipPath>${straw ? `<path d="M96 60L118-26" stroke="${C}" stroke-width="16" stroke-linecap="round"/><path d="M96 60L118-26" stroke="#f0708f" stroke-width="9" stroke-linecap="round"/>` : ''}<path d="${g}" fill="#fff8f0" fill-opacity=".72"/><g clip-path="url(#${u})">${h}<path d="M40 26h15l12 160H52z" fill="#fff" opacity=".35"/></g><path d="M30 40h110" stroke="${C}" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/><path d="${g}" fill="none" ${INK}/><rect x="16" y="15" width="138" height="14" rx="7" fill="#fdeedb" ${INK}/></svg>`;
+  return `<svg viewBox="0 -34 170 222" aria-hidden="true"><clipPath id="${u}"><path d="${g}"/></clipPath>${straw ? `<path d="M96 60L118-26" stroke="${C}" stroke-width="16" stroke-linecap="round"/><path d="M96 60L118-26" stroke="#f0708f" stroke-width="9" stroke-linecap="round"/>` : ''}<path d="${g}" fill="#fff8f0" fill-opacity=".72"/><g clip-path="url(#${u})"><g class="liq">${h}</g><path d="M40 26h15l12 160H52z" fill="#fff" opacity=".35"/></g><path d="M30 40h110" stroke="${C}" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/><path d="${g}" fill="none" ${INK}/><rect x="16" y="15" width="138" height="14" rx="7" fill="#fdeedb" ${INK}/></svg>`;
 }
+const drawnCha = () => !MINE[S.look + '/chacha-front']; // 玩家自己換上茶茶的圖時才用圖,平常用模型
 function chaSvg(e, h) {
+  if (drawnCha()) return SPIRIT.html(e, h);
   const base = pic('chacha-front'), want = POSE_OF[e], p = want && pic('chacha-' + want), [src, w, t] = p || base;
   // 半身的表情圖以頭的寬度對齊,所以用寬度換算大小
   const z = p ? base[1] * h / base[2] / w * .92 : h / t;
@@ -46,17 +52,8 @@ const sinkSvg = `<svg viewBox="0 0 80 70" aria-hidden="true"><path d="M8 20h64l-
 const traySvg = `<svg viewBox="0 0 130 60" aria-hidden="true"><ellipse cx="65" cy="34" rx="60" ry="19" fill="#a8693f" ${INK}/><ellipse cx="65" cy="28" rx="60" ry="18" fill="#d9a066" ${INK}/><ellipse cx="65" cy="28" rx="44" ry="11" fill="#c98a55"/></svg>`;
 const ballSvg = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#f0708f" ${INK}/><path d="M12 20q18 12 36 0M12 42q18-12 36 0" stroke="#fdeedb" stroke-width="5" fill="none"/></svg>`;
 const lampSvg = `<svg viewBox="0 0 80 110" aria-hidden="true"><path d="M40 104V46M20 104h40" ${INK} fill="none"/><path d="M24 8h32l16 40H8z" fill="#ffd98c" ${INK}/></svg>`;
-const signSvg = on => `<svg viewBox="0 0 130 100" aria-hidden="true"><path d="M30 38L65 4l35 34" fill="none" ${INK}/><rect x="6" y="36" width="118" height="56" rx="10" fill="${on ? '#e8697a' : '#c98a55'}" ${INK}/><text x="65" y="73" text-anchor="middle" font-size="27" fill="#fff8ee" font-family="Huninn,sans-serif">${on ? '營業中' : '準備中'}</text></svg>`;
+const signSvg = on => `<svg viewBox="0 0 130 100" aria-hidden="true"><path d="M30 38L65 4l35 34" fill="none" ${INK}/><rect x="6" y="36" width="118" height="56" rx="10" fill="${on ? '#e8697a' : '#c98a55'}" ${INK}/><text x="65" y="73" text-anchor="middle" font-size="${LANG === 'zh-Hant' ? 27 : 24}" fill="#fff8ee" font-family="Huninn,sans-serif">${on ? T`營業中` : T`準備中`}</text></svg>`;
 const gface = (x, y, w) => `<ellipse cx="${x - w}" cy="${y}" rx="4.5" ry="6.5" fill="${C}"/><ellipse cx="${x + w}" cy="${y}" rx="4.5" ry="6.5" fill="${C}"/><path d="M${x - 8} ${y + 13}q8 9 16 0" stroke="${C}" stroke-width="3.5" fill="none" stroke-linecap="round"/><g fill="#ff7f8f" opacity=".6"><circle cx="${x - w - 11}" cy="${y + 11}" r="6"/><circle cx="${x + w + 11}" cy="${y + 11}" r="6"/></g>`;
-const tw = (x, y, c, d) => `<path transform="translate(${x} ${y})" d="M0-46l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/>` + gface(x, y - 2, 11) + `<path d="M${x - 14} ${y + 44}v18M${x + 14} ${y + 44}v18" stroke="${d}" stroke-width="7" stroke-linecap="round"/>`;
-// 客人,畫布 160×170,腳底在 y=165
-const GUEST_ART = {
-  lumi: `<path d="M30 165q-4-57 22-67h56q26 10 22 67z" fill="#2c8f94"/><path d="M106 98q28 6 24 67h-24z" fill="#1c6d74"/><circle cx="80" cy="74" r="40" fill="#ffd9bd"/><path d="M38 76q-6-52 42-52t42 52q-14-26-40-28-28 2-44 28z" fill="#7a2f4a"/><path d="M44 112q36 18 72 0v14q-36 16-72 0z" fill="#ff9d2e"/>` + gface(80, 80, 17),
-  rock: `<path d="M24 165V88l22-34 40-10 38 18 14 40v63z" fill="#8a6a78"/><path d="M124 62l14 40v63h-30l4-65z" fill="#6b4d5e"/><path d="M34 62q46-50 94 0l6 10H28z" fill="#ffd23f"/><circle cx="80" cy="46" r="11" fill="#fff8d8" stroke="#a8571f" stroke-width="4"/>` + gface(78, 100, 21),
-  flies: [[80, 80, 13], [42, 60, 8], [118, 56, 9], [54, 108, 9], [108, 112, 8], [80, 36, 8], [30, 92, 6], [132, 90, 6], [82, 136, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="#ffe873" opacity=".28"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff6b8"/>`).join('') + `<circle cx="76" cy="79" r="2.5" fill="${C}"/><circle cx="85" cy="79" r="2.5" fill="${C}"/>`,
-  shadow: `<path d="M34 165q0-90 46-90t46 90z" fill="#4a5a7a"/><path d="M80 75q46 0 46 90H98q8-60-18-90z" fill="#37455f"/><circle cx="80" cy="66" r="32" fill="#c9d6e6"/><path d="M22 52h116q-8 12-58 12T22 52z" fill="#26324a"/><path d="M50 52q0-40 30-40t30 40z" fill="#26324a"/>` + gface(80, 72, 12),
-  twins: tw(48, 102, '#ff9ab4', '#a62345') + tw(114, 102, '#ffd23f', '#a8571f'),
-};
 const GIFT_ART = {
   lumi: '<g transform="translate(196 232) rotate(-6)"><rect width="66" height="46" fill="#fff5ea"/><rect x="5" y="5" width="56" height="28" fill="#ff8f86"/><circle cx="44" cy="17" r="8" fill="#ffe0a0"/></g>',
   rock: '<g transform="translate(720 276)"><path d="M-30 34q0-44 34-44t34 44z" fill="#ffd23f"/><circle cx="4" cy="8" r="12" fill="#fff8d8" stroke="#a8571f" stroke-width="4"/></g>',
