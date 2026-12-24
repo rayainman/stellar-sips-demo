@@ -1,6 +1,6 @@
 // 圖位與程式畫的替代圖。正式的圖放在 art/,見 slots.js
 const C = '#4a2a2e', INK = `stroke="${C}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
-const POSE_OF = { float: 'happy', sing: 'happy', sleep: 'sleep', bubble: 'wow', strong: 'wow' };
+const POSE_OF = { float: 'happy', sing: 'happy', sleep: 'sleep', bubble: 'wow', strong: 'wow', joy: 'happy', gasp: 'wow' };
 
 // ---- 圖位 ----
 // 找圖的順序:玩家在「換圖」頁換上的 → 這個風格的檔案 → 共用的檔案 → 程式畫的
@@ -24,10 +24,13 @@ function jarSvg(id, n) {
   return `<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M16 34q-4 6-4 14v54q0 12 12 12h52q12 0 12-12V48q0-8-4-14z" fill="#f4fbff" fill-opacity=".55"/>${h ? `<path d="M15 ${111 - h}q18-8 35 0t35 0V102q0 9-9 9H24q-9 0-9-9z" fill="${MATS[id].color}"/>` : ''}<path d="M16 34q-4 6-4 14v54q0 12 12 12h52q12 0 12-12V48q0-8-4-14z" fill="none" ${INK}/><path d="M22 50v40" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><rect x="18" y="10" width="64" height="24" rx="7" fill="#c98a55" ${INK}/><g transform="translate(29 56) scale(.7)">${MAT_ART[id]}</g></svg>`;
 }
 let uid = 0;
-// 杯子:一層一層疊上去。還沒倒滿時,上面是空的
+// 混在一起的顏色。直接平均會變混濁,所以把鮮豔度補回材料原本的平均
+function blend(c) { const n = totalOf(c), v = idsOf(c).map(i => [[1, 3, 5].map(k => parseInt(MATS[i].color.slice(k, k + 2), 16)), c[i] / n]), avg = a => (a[0] + a[1] + a[2]) / 3, viv = a => Math.max(...a.map(x => Math.abs(x - avg(a)))), m = [0, 1, 2].map(k => v.reduce((s, [a, w]) => s + a[k] * w, 0)), z = Math.min(2.2, Math.max(1, v.reduce((s, [a, w]) => s + viv(a) * w, 0) / Math.max(8, viv(m)))), g = avg(m);
+  return '#' + m.map(x => Math.round(Math.min(255, Math.max(0, g * 1.04 + (x - g) * z))).toString(16).padStart(2, '0')).join(''); }
+// 杯子:材料由下往上,顏色慢慢過渡。還沒倒滿時,上面是空的
 function cupSvg(c, straw) {
   let y = 178, h = ''; const u = 'c' + ++uid, g = 'M24 26h122l-13 142q-1 14-15 14H52q-14 0-15-14z';
-  for (const id of idsOf(c)) { const t = c[id] / PARTS * 138; y -= t; h += `<path d="M10 ${y + 4}q20-7 40 0t40 0 40 0 40 0V${y + t + 9}H10z" fill="${MATS[id].color}"/>`; }
+  const all = totalOf(c); if (all) { let at = 0, st = ''; for (const id of idsOf(c)) { st += `<stop offset="${(at + c[id] / 2) / all}" stop-color="${MATS[id].color}"/>`; at += c[id]; } y -= all / PARTS * 138; h = `<linearGradient id="${u}g" x1="0" y1="1" x2="0" y2="0">${st}</linearGradient><path d="M10 ${y + 4}q20-7 40 0t40 0 40 0 40 0V187H10z" fill="url(#${u}g)"/>`; }
   return `<svg viewBox="0 -34 170 222" aria-hidden="true"><clipPath id="${u}"><path d="${g}"/></clipPath>${straw ? `<path d="M96 60L118-26" stroke="${C}" stroke-width="16" stroke-linecap="round"/><path d="M96 60L118-26" stroke="#f0708f" stroke-width="9" stroke-linecap="round"/>` : ''}<path d="${g}" fill="#fff8f0" fill-opacity=".72"/><g clip-path="url(#${u})">${h}<path d="M40 26h15l12 160H52z" fill="#fff" opacity=".35"/></g><path d="M30 40h110" stroke="${C}" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/><path d="${g}" fill="none" ${INK}/><rect x="16" y="15" width="138" height="14" rx="7" fill="#fdeedb" ${INK}/></svg>`;
 }
 function chaSvg(e, h) {
@@ -61,3 +64,4 @@ const GIFT_ART = {
   shadow: '<g transform="translate(716 100) rotate(5)"><rect width="62" height="54" fill="#5a3a30"/><rect x="6" y="6" width="50" height="42" fill="#e6cfa4"/><path d="M14 48v-20h14v20zM36 48q0-18 8-18t8 18z" fill="#8a6a4a"/></g>',
   twins: '<path d="M382 0v84M420 0v112" stroke="#fff5ea" stroke-width="3"/><path transform="translate(382 98) scale(.36)" d="M0-46l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#ff9ab4"/><path transform="translate(420 126) scale(.36)" d="M0-46l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#ffd23f"/>',
 };
+const sndSvg = off => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h8l11-9v28l-11-9H8z" fill="#4a2a2e"/>${off ? '<path d="M33 18l10 12M43 18L33 30" stroke="#4a2a2e" stroke-width="4" stroke-linecap="round"/>' : '<path d="M33 17q6 7 0 14M38 12q11 12 0 24" fill="none" stroke="#4a2a2e" stroke-width="3.5" stroke-linecap="round"/>'}</svg>`;

@@ -39,19 +39,19 @@ function pass() { S.time = (S.time + 1) % 3; if (!S.time) S.day++; if (S.cha) S.
 // ---- 動作 ----
 const treats = b => b.cups > 0 && ver(b).c.tea && ver(b).s >= 30, offers = b => b.cups > 0 && ver(b).s >= 85;
 const ACT = {
-  go(v) { S.eff = null; S.at = null; S.view = v; clearTimeout(still); if (S.res?.made) S.res = null;
+  go(v) { hush = 0; clearTimeout(sip); S.eff = null; S.at = null; S.view = v; clearTimeout(still); if (S.res?.made) S.res = null;
     if (v === 'shop' && S.q) return guestCard();
     const h = v === 'lab' ? (Object.keys(S.stock).some(i => BREW.includes(i)) ? S.log.some(l => l[1] === '試作') ? '' : '按住罐子，把材料倒進杯子。倒滿之後，點杯子喝喝看。' : '罐子都是空的。先去星球上採一點材料。') : v === 'shop' ? (!S.book.some(b => b.vers.length) ? '還沒有做好的飲料。到研發室把滿滿的一杯放上托盤。' : !S.menu.length ? '把飲料拖到吧台上，就是今天的菜單。' : S.log.some(l => l[1] === '開店') ? '' : '把牌子翻過來，就開門了。') : v === 'star' ? (S.log.some(l => l[1] === '探索') ? '' : '左右拖動看看四周，點發光的地方走過去。') : v === 'nest' && !S.cha ? '有一張很小的坐墊，還是溫的。這裡以前住過誰？' : '';
     say('', '', h); company(v); },
-  nav() { S.nav = 1; say('導航儀亮了', '螢幕閃了幾下，浮出一顆綠色的星球。', '點那顆星球，出發。'); log('修好導航'); },
+  nav() { FX.play('coin'); FX.burst(W / 2 + 90 * U, H * .69, 26); S.nav = 1; say('導航儀亮了', '螢幕閃了幾下，浮出一顆綠色的星球。', '點那顆星球，出發。'); log('修好導航'); },
   place(id) { const p = place(id); S.view = 'star'; S.at = id; S.eff = null; S.shy = 0; log('探索', p.name); const dew = S.stock.dew !== undefined;
     say('', id === 'meadow' && S.met && !S.cha ? '小精靈還在。看到你，牠從草叢探出半顆頭。' : id === 'old' && dew ? '「渴。」古樹說。也可能只是風。' : id === 'cave' && !nextEv(p) ? '洞頂的露珠已經空了，它不會自己長回來。' : S.cha ? pick(['茶茶走在前面，走兩步就回頭看你有沒有跟上。', '茶茶撿到一顆圓石頭，送給你。', '茶茶在你旁邊坐下，晃著腳。']) : '風很舒服。',
       id === 'meadow' && S.met === 1 ? '別動，安靜等牠過來。' : id === 'meadow' && S.met === 2 && !S.cha ? shy() : id === 'old' && dew ? '把超級好喝的飲料倒在樹根上，古樹會回送露珠。' : id === 'cave' && !nextEv(p) ? '去問問古樹吧。' : p.mat && !S.log.some(l => l[1] === '採集') ? '點一下或滑過去，把它們採下來。' : ''); wait(); },
   look() { const p = place(S.at), e = nextEv(p); if (!e) return; if (e.meet) { S.met = 1; log('看見小精靈'); say('', e.t, '別動，安靜等牠過來。'); return wait(); }
     let h = ''; S.idx[p.id] = (S.idx[p.id] || 0) + 1; if (e.open && !S.open.includes(e.open)) { S.open.push(e.open); h += `發現新地點：${place(e.open).name}。`; } if (e.mark) S.marks.push(e.mark); if (e.recipe && !S.recipes.includes(e.recipe)) { S.recipes.push(e.recipe); h += '圖鑑多了一則配方線索。'; } if (e.seed) { S.stock.seed = 1; h += '得到古老茶種。'; } if (e.dew) { gain('dew', e.dew); h += `得到古樹露珠 ${e.dew} 份。`; }
     S.seenEv = p.id; say('', e.t, h); log('事件', p.name); },
-  scoop(id) { S.cup[id]--; if (!S.cup[id]) delete S.cup[id]; S.res = null; },
-  sink() { S.cup = {}; S.res = null; say('', '', '倒掉了，重新來過。'); },
+  scoop(id) { FX.play('pop'); S.cup[id]--; if (!S.cup[id]) delete S.cup[id]; S.res = null; },
+  sink() { FX.play('whoosh'); S.cup = {}; S.res = null; say('', '', '倒掉了，重新來過。'); },
   cup() { if (S.res && !S.res.made) return say(...S.res.say); if (!full()) return say('', '', idsOf(S.cup).length ? '還沒倒滿。' : '按住罐子，把材料倒進杯子。'); const no = idsOf(S.cup).find(i => S.stock[i] < 1); if (no) return say('', '', `${MATS[no].name}用完了。`);
     idsOf(S.cup).forEach(i => { if (i !== 'dew') S.stock[i]--; }); taste('試作'); },
   make() { if (!full()) return say('', '', '倒滿的一杯，才能放上托盤。'); const c = costOf(S.cup), no = Object.keys(c).filter(i => S.stock[i] < c[i]); if (no.length) return say('', `做兩杯要${Object.entries(c).map(([i, n]) => `${MATS[i].name} ${n} 份`).join('、')}。`, no.map(i => MATS[i].name).join('、') + '不夠，再去採一點。');
@@ -72,7 +72,7 @@ const ACT = {
     else { S.visits[id] = n + 1; if (!b.fans.includes(id)) b.fans.push(id); if (g.open?.[n] && !S.open.includes(g.open[n])) { S.open.push(g.open[n]); h += `發現新地點：${place(g.open[n]).name}。`; } if (n === 2) h += `店裡多了${g.gift}。`; if (n === 2 && g.end) { S.end = 1; h += '導航儀收到一張新的星圖。'; }
       say(g.name, `喝下「${esc(b.name)}」，眼睛亮了起來。<br>` + g.say[n].replace('{d}', esc(b.name)), h); } log('接待', `${g.name} 喝 ${b.name}（${x.s} 分${ok ? '，喜歡' : ''}）`); },
   next() { if (S.view === 'shop' && S.q?.done) close(); },
-  pet() { S.eff = 'sing'; say('', pick(['牠把頭往你手心頂了頂，葉子抖了兩下。', '牠裝作不在意，但沒有走開。', '牠抓住你的手指，不讓你停。'])); log('摸摸頭'); },
+  pet() { FX.play('chirp'); S.eff = 'sing'; say('', pick(['牠把頭往你手心頂了頂，葉子抖了兩下。', '牠裝作不在意，但沒有走開。', '牠抓住你的手指，不讓你停。'])); log('摸摸頭'); },
   ball() { if (!S.cha) return say('', '球滾到坐墊旁邊，停住了。'); S.eff = null; S.toss = 1; say('', pick(['你滾球過去，牠滾回來。就這樣玩了一下午。', '牠抱著球滾了一圈，頭上的葉子都歪了。', '牠把球藏到背後，假裝什麼都沒看到。'])); log('玩耍'); },
   chat() { S.eff = null; S.chats++; const T = TASTE(S.fav); log('聊天');
     if (S.know < 3 && S.chats % 2 === 1) { const t = T[S.know++]; return say('', t[1], `你發現：茶茶${t[0]}。`); }
@@ -92,9 +92,9 @@ function taste(k) { const c = { ...S.cup }, j = judge(c, S.stock.seed), v = mix(
   if (!b) { S.book.unshift(b = { k: key, name: DRINKS[key].name, log: [], vers: [], ways: [], use: 0, cups: 0, sold: 0, fans: [] }); tag = '新飲料'; }
   const old = b.log.length ? best(b) : 0, prev = b.log.at(-1)?.s, same = b.log.findIndex(l => recipe(l.c) === recipe(c)); if (same < 0) b.log.push({ c, s: j.score }); if (b.log.length > 40) b.log.splice(b.log.findIndex(l => l.s < best(b)), 1);
   if (j.score >= 85 && !b.ways.includes(j.way)) { b.ways.push(j.way); tag = j.sp ? '特殊配方' : '新的風味路線'; } if (j.score >= 95 && old < 95) tag = '傳說級'; else if (!tag && prev !== undefined && j.score > old) tag = '最佳紀錄';
-  const s = ['', hintOf(j, b.log.length), '']; S.res = { k: key, cup: c, v, s: j.score, way: j.score >= 85 ? j.name : '', off: j.off, solo: j.solo, tag, say: s, diff: prev === undefined || same >= 0 ? null : j.score - prev }; S.eff = null; S.nudge = null; S.popped = 1; log(k, `${b.name}：${recipe(c)}（${j.score} 分）`); say(...s); return b; }
+  const s = ['', hintOf(j, b.log.length), '']; S.res = { k: key, cup: c, v, s: j.score, way: j.score >= 85 ? j.name : '', off: j.off, solo: j.solo, tag, say: s, diff: prev === undefined || same >= 0 ? null : j.score - prev }; S.eff = null; S.nudge = null; S.popped = 1; clearTimeout(sip); FX.slosh(6); FX.play('clink'); const r = S.res; hush = RM ? 0 : 1; sip = setTimeout(() => { hush = 0; if (S.view !== 'lab' || S.res !== r) return; words(); cupNow(); FX.reveal(r.s); }, RM ? 0 : 750); if (S.cha) S.chaAt = 'lab'; log(k, `${b.name}：${recipe(c)}（${j.score} 分）`); say(...s); return b; }
 // 草地:安靜等一下,牠才會靠近
-let still; function wait() { clearTimeout(still); if (S.at === 'meadow' && S.met === 1) still = setTimeout(() => { if (S.at !== 'meadow' || S.met !== 1) return; S.met = 2; say('', '你坐在草地上，什麼也沒做。過了一會兒，小精靈坐到離你三步遠的地方，盯著你的袖子聞。', shy()); draw(); }, 3500); }
+let still, sip; function wait() { clearTimeout(still); if (S.at === 'meadow' && S.met === 1) still = setTimeout(() => { if (S.at !== 'meadow' || S.met !== 1) return; S.met = 2; say('', '你坐在草地上，什麼也沒做。過了一會兒，小精靈坐到離你三步遠的地方，盯著你的袖子聞。', shy()); draw(); }, 3500); }
 
 // ---- 畫面 ----
 let W, H, U, edit = 0;
@@ -106,10 +106,13 @@ const cups = (list, a, o = {}) => list.map(b => `<button id="cup-${b.k}" class="
 const carry = f => { const l = S.book.filter(b => b.cups > 0); return l.length ? `<div class="shelf" style="bottom:${14 * U}px">${cups(l, f, { n: 1 })}</div>` : ''; };
 // 沒有室內圖時,用木牆加圓窗;窗外是這個風格的世界
 function room(id, benchTop) {
-  const p = pic('room-' + id), b = pic('bench'), w = styleOfLook().wall, r = 150 * U;
+  const p = pic('room-' + id), w = styleOfLook().wall, r = 150 * U;
   return (p ? `<div class="bg" style="inset:0;background:url(${p[0]}) 50% 40%/cover"></div>` : `<div class="wall" style="--w1:${w[0]};--w2:${w[1]}"></div><div class="win" style="width:${r}px;height:${r}px;left:calc(50% + ${id === 'lab' ? -170 : -r / 2 / U}*var(--u));top:${(id === 'nest' ? .3 : .26) * H}px;background-image:url(${pic('world')[0]});background-position:${{ lab: '15% 20%', shop: '75% 40%', nest: '50% 30%' }[id]}"></div><div class="lampglow"></div>`)
-    + (S.time === 2 ? '<div class="shade"></div>' : '') + (benchTop ? `<div class="bench" style="top:${benchTop}px;${b ? `background:url(${b[0]}) 50% 0/cover;border:0` : ''}"></div>` : '');
+    + (S.time === 2 ? '<div class="shade"></div>' : '') + (benchTop ? bench(benchTop) : '');
 }
+const bench = y => { const b = pic('bench'); return `<div class="bench" style="top:${y}px;${b ? `background:url(${b[0]}) 50% 0/cover;border:0` : ''}"></div>`; };
+// 研發室裡茶茶站在吧台後面。表情圖只有半身,要墊高一點
+const LABCHA = 172, behind = () => `bottom:${S.eff && POSE_OF[S.eff] && pic('chacha-' + POSE_OF[S.eff]) ? 40 * U : 0}px`;
 // 直式螢幕上下多出來的地方,用圖的最上緣與最下緣拉開來補
 const around = u => ['top', 'bottom'].map(e => `<div class="fill" style="${e}:-40px;background-image:url(${u});background-position:20% ${e === 'top' ? 0 : 100}%"></div>`).join('');
 const SCENE = {
@@ -131,8 +134,7 @@ const SCENE = {
       + (ev ? it('50%', H * .47 + 'px', hot('ev', id === 'meadow' && !S.met ? '草叢在動' : '那是什麼？', '', { a: 'look', c: 'spot new' })) : '') + '</div>'
       + (bag ? carry(bag) : `<div class="basket" id="basket">${BREW.filter(i => S.stock[i] !== undefined).map(i => `<span>${art('mat-' + i, () => matSvg(i))}${S.stock[i]}</span>`).join('')}</div>`); },
   lab() { const top = H * .6, own = BREW.filter(i => S.stock[i] !== undefined), wj = Math.min(112 * U, W / (Math.max(own.length, 3) + .7));
-    return room('lab', top) + '<div class="col">' + it('87%', top + 4 + 'px', hot('fix', S.fixed ? '研發設備' : '故障的設備', art(S.fixed ? 'machine-fixed' : 'machine-broken', () => machineSvg(S.fixed)), { a: 'fix', w: 88 * U, quiet: 1 }))
-      + (S.cha && S.chaAt === 'lab' ? cha('17%', top + 14 * U + 'px', 138 * U, { drop: 'sniff' }) : '')
+    return room('lab') + '<div id="gloom"></div>' + (S.cha && S.chaAt === 'lab' ? '<div class="col">' + cha('17%', top + 66 * U + 'px', LABCHA * U, { drop: 'sniff', st: behind() }) + '</div>' : '') + bench(top) + '<div class="col">' + it(CX + '%', top - 70 * U + 'px', '<div id="rays"></div>') + it('87%', top + 4 + 'px', hot('fix', S.fixed ? '研發設備' : '故障的設備', art(S.fixed ? 'machine-fixed' : 'machine-broken', () => machineSvg(S.fixed)), { a: 'fix', w: 88 * U, quiet: 1 }))
       + it('84%', top + 46 * U + 'px', hot('tray', '端上托盤', art('tray', () => traySvg), { a: 'make', drop: 'make', w: 124 * U, aria: '托盤：正式製作' })) + it('12%', top + 72 * U + 'px', hot('sink', '倒掉', art('sink', () => sinkSvg), { a: 'sink', drop: 'sink', w: 66 * U }))
       + it(CX + '%', top + 22 * U + 'px', '<div id="cupbox"></div>') + '<div id="spoons"></div><div id="popbox"></div>'
       + (own.length ? own : ['tea', 'berry']).map((i, n, a) => it(50 + (n - (a.length - 1) / 2) * Math.min(30, 94 / a.length) + '%', H - 62 * U + 'px', hot('jar-' + i, `${MATS[i].name}<br><span id="n-${i}">${S.stock[i] || 0}</span> 份`, art('jar-' + i, () => jarSvg(i, S.stock[i] || 0)), { c: 'jar', w: wj, x: i, off: !(S.stock[i] > 0), aria: `按住倒${MATS[i].name}` }), '', S.nudge?.[0] === i ? `transform:translateY(${S.nudge[1] * 16 * U}px)` : '')).join('') + '</div>'; },
@@ -147,27 +149,29 @@ const SCENE = {
       + (S.cha ? cha('50%', y + 16 * U + 'px', 250 * U, { drop: 'share ball' }) : '') + `</div>${L.length ? carry('share') : ''}`; },
 };
 let view = {};
-const CW = 146, CX = 45; // 杯子的寬與水平位置(%)
+const CW = 146, CX = 45; let hush = 0; // hush:喝了一口,還沒公布結果
+// 杯子的寬與水平位置(%)
 // 研發室裡會跟著倒而變動的部分
 function cupNow(k) {
   if (S.view !== 'lab') return; const top = H * .6, w = CW * U, ids = idsOf(S.cup), r = S.res, f = full(), wasF = document.activeElement?.id;
-  $('cupbox').innerHTML = hot('cup', f && !r ? '喝喝看' : '', cupSvg(S.cup, f), { a: 'cup', w, d: f ? 'cup:1' : '', c: f && !r ? 'want' : '', aria: f ? '杯子：喝喝看' : '杯子' });
-  const ch = w * 222 / 170, base = top + 22 * U - ch * (10 / 222); let y = 0; const row = {};
-  ids.forEach(i => { const h = S.cup[i] / PARTS * 138 / 222 * ch; row[i] = base - y - h / 2; y += h; }); let last = 1e9; // 標籤不要疊在一起
+  const gc = FX.cup; $('cupbox').innerHTML = hot('cup', f && !r ? '喝喝看' : '', gc ? '' : cupSvg(S.cup, f), { a: 'cup', w, d: f ? 'cup:1' : '', c: f && !r ? 'want' : '', aria: f ? '杯子：喝喝看' : '杯子' });
+  if (gc) $('cup').prepend(gc); const ch = w * 222 / 170, base = top + 22 * U - (gc ? 17 * U : ch * (10 / 222)), tall = gc ? 128 * U : ch * 138 / 222; let y = 0; const row = {};
+  ids.forEach(i => { const h = S.cup[i] / PARTS * tall; row[i] = base - y - h / 2; y += h; }); let last = 1e9; // 標籤不要疊在一起
   $('spoons').innerHTML = ids.map(i => { const yy = last = Math.min(row[i], last - 46); return `<div class="it" style="left:calc(${CX}% + ${w / 2 + 2}px);top:${yy}px"><button id="sc-${i}" class="spoon" style="translate:0 50%!important" data-a="scoop" data-x="${i}" aria-label="舀掉一匙${MATS[i].name}"><svg viewBox="0 0 40 40"><path d="M24 20L36 6" stroke="#4a2a2e" stroke-width="9" stroke-linecap="round"/><path d="M24 20L36 6" stroke="#e6b27a" stroke-width="4" stroke-linecap="round"/><ellipse cx="16" cy="27" rx="12" ry="9" transform="rotate(-45 16 27)" fill="${MATS[i].color}" stroke="#4a2a2e" stroke-width="3"/></svg>${pct(S.cup[i])}</button></div>`; }).join('');
-  $('popbox').innerHTML = r ? `<div class="it" style="left:80%;top:${top - 112 * U}px"><div id="pop" style="${S.popped ? '' : 'animation:none'}"><b>${r.s}</b>${tierName(r.s)}${r.diff ? `，${r.diff > 0 ? '多' : '少'} ${Math.abs(r.diff)} 分` : ''}${r.tag ? `<br><i>${r.tag}</i>` : ''}</div></div>` : ''; S.popped = 0;
+  const legend = r && !hush && !r.made && r.s >= 95; $('rays').className = $('gloom').className = legend ? 'on' : ''; if (hush) return $('popbox').innerHTML = '';
+  $('popbox').innerHTML = r ? `<div class="it" style="left:80%;top:${top - 158 * U}px"><div id="pop" style="${S.popped ? '' : 'animation:none'}"><b>${r.s}</b>${tierName(r.s)}<br>${r.tag && r.tag !== tierName(r.s) ? `<i>${r.tag}</i>` : r.diff ? `<small>${r.diff > 0 ? '多' : '少'} ${Math.abs(r.diff)} 分</small>` : ''}</div></div>` : ''; S.popped = 0;
   if (wasF && document.activeElement?.id !== wasF) $(wasF)?.focus({ preventScroll: true });
 }
 function save() { S.seen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} window.claude?.hot?.snapshot?.(() => S); }
-function words() { const c = S.card, on = !!(S.q?.done && S.view === 'shop'); $('say').className = on ? 'next' : ''; $('say').innerHTML = edit || !(c.t || c.m || c.h) ? '' : (c.t ? `<h2>${c.t}</h2>` : '') + (c.m ? `<p>${c.m}</p>` : '') + (c.h ? `<small>${c.h}</small>` : ''); }
+function words() { const c = hush ? { t: '', m: '', h: '喝了一口……' } : S.card, on = !!(S.q?.done && S.view === 'shop'); $('say').className = on ? 'next' : ''; $('say').innerHTML = edit || !(c.t || c.m || c.h) ? '' : (c.t ? `<h2>${c.t}</h2>` : '') + (c.m ? `<p>${c.m}</p>` : '') + (c.h ? `<small>${c.h}</small>` : ''); }
 let scrolled = 0, where = '';
 function draw() {
   W = innerWidth; H = innerHeight; U = Math.min(1.25, W / 390, H / 740); document.documentElement.style.setProperty('--u', U + 'px'); const w = $('world'), f = document.activeElement?.id, map = S.view === 'star' && !S.at, now = S.view + S.at; if (where === 'starnull') scrolled = w.scrollLeft;
   document.body.className = (S.view === 'home' ? 'isHome' : '') + (edit ? ' edit' : ''); w.className = map ? 'pan' : ''; const sh = document.querySelector('.shelf')?.scrollLeft; w.innerHTML = SCENE[S.view](); w.scrollLeft = map ? where === now || scrolled ? scrolled : (w.scrollWidth - W) * .12 : 0; if (where === now && sh) { const s = document.querySelector('.shelf'); if (s) s.scrollLeft = sh; } where = now;
-  $('hud').innerHTML = edit ? '<h2>拖動發光點，放到對的位置</h2>' : (S.view === 'home' ? '<h1>飲料精靈<small>Stellar Sips</small></h1>' : `<button id="back" aria-label="回去"><svg viewBox="0 0 30 30"><path d="M18 6l-9 9 9 9" fill="none" stroke="#4a2a2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>${S.at ? place(S.at).name : VIEWS[S.view]}</h2>`) + `<span>第 ${S.day} 天${TIMES[S.time]}<br>${S.coins} 星幣</span><button id="bookb" aria-label="打開圖鑑">${bookSvg}</button><button id="look" aria-label="換美術風格，現在是${styleOfLook().name}" style="background-image:url(${pic('ship')[0]})"></button>`;
+  $('hud').innerHTML = edit ? '<h2>拖動發光點，放到對的位置</h2>' : (S.view === 'home' ? '<h1>飲料精靈<small>Stellar Sips</small></h1>' : `<button id="back" aria-label="回去"><svg viewBox="0 0 30 30"><path d="M18 6l-9 9 9 9" fill="none" stroke="#4a2a2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>${S.at ? place(S.at).name : VIEWS[S.view]}</h2>`) + `<span>第 ${S.day} 天${TIMES[S.time]}<br>${S.coins} 星幣</span>${W >= 480 ? `<button id="snd" aria-label="${FX.quiet ? '打開聲音' : '關掉聲音'}">${sndSvg(FX.quiet)}</button>` : ''}<button id="bookb" aria-label="打開圖鑑">${bookSvg}</button><button id="look" aria-label="換美術風格，現在是${styleOfLook().name}" style="background-image:url(${pic('ship')[0]})"></button>`;
   let done = $('done'); if (edit && !done) { done = document.createElement('button'); done.id = 'done'; done.className = 'done'; done.textContent = '放好了'; document.body.append(done); } else if (!edit) done?.remove();
   words(); cupNow(); if (S.view === 'home' && !S.nav) wire(); S.come = 0; if (S.q) S.q.fresh = 0;
-  if (S.pay) { rise(`+${S.pay} 星幣`, W / 2, H * .5); S.pay = 0; } if (S.rain) { const n = S.rain; S.rain = 0; for (let i = 0; i < n; i++) setTimeout(() => rise('+1 杯', W * (.2 + .6 * Math.random()), H * .55), i * 130); }
+  if (S.pay) { FX.play('coin'); FX.burst(W / 2, H * .5, 30); rise(`+${S.pay} 星幣`, W / 2, H * .5); S.pay = 0; } if (S.rain) { const n = S.rain; S.rain = 0; for (let i = 0; i < n; i++) setTimeout(() => rise('+1 杯', W * (.2 + .6 * Math.random()), H * .55), i * 130); }
   if (S.toss) { S.toss = 0; if (!RM) $('ball')?.animate([{ transform: 'none' }, { transform: `translate(${-W * .3}px,-90px) rotate(-300deg)`, offset: .45 }, { transform: `translate(${-W * .3}px,-20px) rotate(-360deg)`, offset: .6 }, { transform: 'none' }], { duration: 1300, easing: 'ease-in-out' }); }
   if (f && document.activeElement?.id !== f) $(f)?.focus({ preventScroll: true }); save();
 }
@@ -192,8 +196,8 @@ addEventListener('pointermove', e => { const h = hand; if (!h || h.id !== e.poin
   if (h.t === 'pick') { const b = document.elementFromPoint(x, y)?.closest('.plant'); if (b) { pluck(b); h.got = 1; } }
   else if (h.t === 'pan') { const d = x - h.x; if (Math.abs(d) > 6) muted = 1; $('world').scrollLeft = h.s - d; }
   else if (h.t === 'edit') { const s = x + $('world').scrollLeft, fx = clamp((s - view.L) / view.iw, 0, 1), fy = clamp((y - view.T) / view.ih, 0, 1); (((S.spots[S.look] ??= {})[view.scene]) ??= {})[h.key] = [+fx.toFixed(3), +fy.toFixed(3)]; h.el.style.left = view.L + fx * view.iw + 'px'; h.el.style.top = view.T + fy * view.ih + 'px'; }
-  else if (h.t === 'pet') { h.d += Math.hypot(x - h.x, y - h.y); h.x = x; h.y = y; if (h.d > 40) muted = 1; if (h.d - (h.last || 0) > 55) { h.last = h.d; rise('♥', x + 10, y - 20); } }
-  else if (h.t === 'drag') { const dx = x - h.x, dy = y - h.y; if (!h.g) { if (Math.hypot(dx, dy) < 9) return; muted = 1; const r = h.b.querySelector('svg,img').getBoundingClientRect(); h.g = document.createElement('div'); h.g.id = 'ghost'; h.g.style.width = r.width * 1.08 + 'px'; h.g.innerHTML = h.b.querySelector('svg,img').outerHTML; document.body.append(h.g); h.b.style.opacity = .25; }
+  else if (h.t === 'pet') { h.d += Math.hypot(x - h.x, y - h.y); h.x = x; h.y = y; if (h.d > 40) muted = 1; if (h.d - (h.last || 0) > 55) { h.last = h.d; FX.play('pop'); FX.spray(3, { x, y: y - 20, w: 20, c: '#ff8fa3', k: 'heart', a: 4.2, b: 5.2, v0: 50, v1: 130, g: -30, r0: 7, r1: 14, l0: .7, l1: 1.3 }); } }
+  else if (h.t === 'drag') { const dx = x - h.x, dy = y - h.y; if (!h.g) { if (Math.hypot(dx, dy) < 9) return; muted = 1; const i0 = h.b.querySelector('canvas,svg,img'), r = i0.getBoundingClientRect(); h.g = document.createElement('div'); h.g.id = 'ghost'; h.g.style.width = r.width * 1.08 + 'px'; h.g.innerHTML = i0.tagName === 'CANVAS' ? `<img src="${i0.toDataURL()}" alt="">` : i0.outerHTML; document.body.append(h.g); h.b.style.opacity = .25; }
     h.g.style.left = x + 'px'; h.g.style.top = y + 'px'; if (h.d[0] === 'plug') wire(x, y); const z = zone(x, y, h.d[0]); if (z !== h.z) { h.z?.classList.remove('over'); z?.classList.add('over'); h.z = z; } }
 });
 const TAKES = { cup: ['sniff', 'make', 'sink'], menu: ['menu'], off: ['off'], give: ['give'], share: ['share'], ball: ['ball'], treat: ['treat'], pour: ['pour'], plug: ['plug'] };
@@ -208,27 +212,30 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up);
 addEventListener('contextmenu', e => { if (e.target.closest('#world')) e.preventDefault(); });
 // 倒:按住罐子,每一下 5%
 let flow;
-function pourOne(i) { const ids = idsOf(S.cup); if (full()) { say('', '', '滿了。點杯子喝喝看，或用湯匙舀掉一點。'); return 0; } if (!S.cup[i] && ids.length >= kindsMax()) { say('', '', S.fixed ? '一杯最多三種材料。' : '設備故障，一杯只能放兩種材料。'); return 0; } if (S.cup[i] >= PARTS) return 0; S.cup[i] = (S.cup[i] || 0) + 1; S.res = null; S.nudge = null; say('', ''); return 1; }
-function pourOn(i, id) { hand = { t: 'pour', id }; const jar = $('jar-' + i), w = jar.offsetWidth, top = H * .6, cx = $('cup').getBoundingClientRect().left + $('cup').offsetWidth / 2, col = document.querySelector('.col'), ox = col.getBoundingClientRect().left, ch = CW * U * 222 / 170;
-  const go = () => { const ok = pourOne(i); words(); cupNow(); if (!ok) return stop(); if (!$('pour')) { jar.classList.add('held'); col.insertAdjacentHTML('beforeend', `<div id="pour" style="width:${w}px;left:${cx - ox + 4 * U}px;top:${top - ch - 62 * U}px">${art('jar-' + i, () => jarSvg(i, S.stock[i]))}</div><div id="stream" style="left:${cx - ox}px;top:${top - ch - 4 * U}px;height:${ch * .8}px;background:${MATS[i].color}"></div>`); } if (full()) stop(); };
-  const stop = () => { clearInterval(flow); $('pour')?.remove(); $('stream')?.remove(); jar.classList.remove('held'); }; hand.stop = stop; clearInterval(flow); go(); if (!full()) flow = setInterval(go, 170); }
-function pourOff() { clearInterval(flow); $('pour')?.remove(); $('stream')?.remove(); document.querySelector('.held')?.classList.remove('held'); save(); }
+function pourOne(i) { const ids = idsOf(S.cup); if (full()) { say('', '', '滿了。點杯子喝喝看，或用湯匙舀掉一點。'); return 0; } if (!S.cup[i] && ids.length >= kindsMax()) { say('', '', S.fixed ? '一杯最多三種材料。' : '設備故障，一杯只能放兩種材料。'); return 0; } if (S.cup[i] >= PARTS) return 0; S.cup[i] = (S.cup[i] || 0) + 1; S.res = null; S.nudge = null; if (S.eff) { S.eff = null; if ($('cha')) { $('cha').innerHTML = chaSvg(null, LABCHA * U); $('cha').style.bottom = 0; }; } hush = 0; clearTimeout(sip); say('', ''); return 1; }
+function pourOn(i, id) { hand = { t: 'pour', id, i }; const jar = $('jar-' + i), w = jar.offsetWidth, top = H * .6, cx = $('cup').getBoundingClientRect().left + $('cup').offsetWidth / 2, col = document.querySelector('.col'), ox = col.getBoundingClientRect().left, ch = CW * U * 222 / 170, jr = jar.getBoundingClientRect(); FX.play('clink');
+  const go = () => { const ok = pourOne(i); words(); cupNow(); if (!ok) return stop(); if (!$('pour')) { jar.classList.add('held'); col.insertAdjacentHTML('beforeend', `<div id="pour" style="width:${w}px;left:${cx - ox - 16 * U}px;top:${top - ch - 62 * U}px">${art('jar-' + i, () => jarSvg(i, S.stock[i]))}</div>`); const p = $('pour'), pr = p.getBoundingClientRect(); if (!RM) p.animate([{ transform: `translate(${jr.left - pr.left}px,${jr.top - pr.top}px)` }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.3,.6,.4,1)' }); } if (full()) stop(); };
+  const stop = () => { clearInterval(flow); $('pour')?.remove(); jar.classList.remove('held'); }; hand.stop = stop; clearInterval(flow); go(); if (!full()) flow = setInterval(go, 170); }
+function pourOff() { clearInterval(flow); $('pour')?.remove(); document.querySelector('.held')?.classList.remove('held'); save(); }
 // 採:一次一份,飛進籃子
-function pluck(b) { if (b.dataset.gone) return; const p = place(S.at), n = grown(p); if (!n) return; b.dataset.gone = 1; if (!S.stock[p.mat] && S.stock[p.mat] !== 0) S.stock[p.mat] = 0; gain(p.mat, 1); S.cut[p.id] = Date.now() - (n - 1) * MATS[p.mat].rate * 1000;
+function pluck(b) { if (b.dataset.gone) return; const p = place(S.at), n = grown(p); if (!n) return; b.dataset.gone = 1; const [bx, by] = FX.mid(b); FX.play('pop'); FX.burst(bx, by, 7, MATS[p.mat].color); if (!S.stock[p.mat] && S.stock[p.mat] !== 0) S.stock[p.mat] = 0; gain(p.mat, 1); S.cut[p.id] = Date.now() - (n - 1) * MATS[p.mat].rate * 1000;
   if (S.picked !== p.id + S.steps) { S.picked = p.id + S.steps; log('採集', p.name); } const r = b.getBoundingClientRect(), t = $('basket')?.getBoundingClientRect(), f = document.createElement('div'); f.className = 'fly'; f.innerHTML = b.querySelector('svg,img').outerHTML; f.style.cssText = `left:${r.left}px;top:${r.top}px`; document.body.append(f); b.style.visibility = 'hidden'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${(t?.right || W) - r.right - 20}px,${(t?.top || H) - r.top}px) scale(.6)`; f.style.opacity = .2; })); setTimeout(() => f.remove(), 600);
   const B = $('basket'); if (B) B.innerHTML = BREW.filter(i => S.stock[i] !== undefined).map(i => `<span>${art('mat-' + i, () => matSvg(i))}${S.stock[i]}</span>`).join(''); }
 addEventListener('click', e => { if (muted) { muted = 0; e.preventDefault(); return; } const b = e.target.closest('button'); if (S.q?.done && e.target.closest('#say')) return act('next'); if (!b) return;
   if (b.id === 'done') { edit = 0; return draw(); } if (edit) return;
   if (b.id === 'bookb') return openBook(); if (b.id === 'look') { const k = Object.keys(ART.styles); S.look = k[(k.indexOf(S.look) + 1) % k.length]; log('換風格', styleOfLook().name); draw(); return rise(styleOfLook().name, W / 2, H * .4); }
-  if (b.id === 'back') { const v = S.at ? 'star' : 'home'; S.at = null; return act('go', v); }
+  if (b.id === 'back') { const v = S.at ? 'star' : 'home'; S.at = null; act('go', v); return FX.arrive(); }
   if (b.classList.contains('plant')) { if (e.detail === 0) { pluck(b); draw(); } return; }
   if (b.classList.contains('jar')) { if (e.detail === 0) { pourOne(b.dataset.x); words(); cupNow(); save(); } return; }
+  if (/^(go|at)-/.test(b.id)) return FX.enter(b, () => act(b.dataset.a, b.dataset.x));
+  if (b.id === 'snd') { FX.mute(); return draw(); }
+  if (b.id === 'cha') { FX.play('chirp'); act(b.dataset.a); return FX.hop($('cha'), 18); }
   if (b.closest('#world') && b.dataset.a) act(b.dataset.a, b.dataset.x); });
 
 // ---- 圖鑑與換圖 ----
 let page = null, armed = 0;
 const P = {
-  list: () => `<h2>飲料圖鑑</h2>${S.book.length ? `<div class="grid">${S.book.map(b => `<button data-p="drink" data-k="${b.k}">${cupSvg(ver(b)?.c || b.log.at(-1).c, 1)}${esc(b.name)}<em>${best(b)} 分${b.love ? '・茶茶最愛' : ''}</em></button>`).join('')}</div>` : '<p>第一頁還是空白的。</p>'}
+  list: () => `<h2>飲料圖鑑</h2><div class="vers"><button data-snd="1">聲音：${FX.quiet ? '關' : '開'}</button></div>${S.book.length ? `<div class="grid">${S.book.map(b => `<button data-p="drink" data-k="${b.k}">${cupSvg(ver(b)?.c || b.log.at(-1).c, 1)}${esc(b.name)}<em>${best(b)} 分${b.love ? '・茶茶最愛' : ''}</em></button>`).join('')}</div>` : '<p>第一頁還是空白的。</p>'}
     ${S.recipes.length ? `<h3>配方線索</h3>${Object.entries(DRINKS).flatMap(([k, D]) => (D.ways || []).map((w, i) => [k, w, i])).filter(([, w]) => S.recipes.includes(w.sp)).map(([k, w, i]) => `<p>${w.hint}${entry(k)?.ways.includes(i) ? `（已調出「${w.n}」）` : ''}</p>`).join('')}` : ''}
     ${S.cha ? `<h3>你認識的茶茶</h3>${TASTE(S.fav).slice(0, S.know).map(t => `<p>${t[0]}</p>`).join('')}` : ''}
     ${Object.keys(S.stock).length ? `<h3>材料</h3>${Object.entries(MATS).filter(([i]) => S.stock[i] !== undefined).map(([i, m]) => `<div class="mats">${MAT_ART[i] ? art('mat-' + i, () => matSvg(i)) : '<span></span>'}<span>${m.name}，${S.stock[i]} 份。${m.note}。</span></div>`).join('')}` : ''}
@@ -246,7 +253,7 @@ function openBook(p = 'list', k) { const same = page?.[0] === p, t = same ? $('b
 function shut() { $('book').className = ''; $('book').innerHTML = ''; page = null; draw(); $('bookb')?.focus(); }
 const copy = (t, b) => navigator.clipboard.writeText(t).then(() => b.textContent = '已複製', () => b.textContent = '這個瀏覽器不讓我複製');
 $('book').addEventListener('click', e => { if (e.target.id === 'book') return shut(); const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const d = b.dataset;
-  if (b.id === 'x') shut(); else if (d.p) openBook(d.p, d.k); else if (d.load) { S.cup = { ...entry(page[1]).log[d.load].c }; S.res = null; ACT.go('lab'); shut(); } else if (d.ver) { entry(page[1]).use = +d.ver; save(); openBook(...page); }
+  if (b.id === 'x') shut(); else if (d.snd) { FX.mute(); openBook('list'); } else if (d.p) openBook(d.p, d.k); else if (d.load) { S.cup = { ...entry(page[1]).log[d.load].c }; S.res = null; ACT.go('lab'); shut(); } else if (d.ver) { entry(page[1]).use = +d.ver; save(); openBook(...page); }
   else if (d.copy) copy(report(), b); else if (d.spots) copy(JSON.stringify({ [S.look]: S.spots[S.look] || {} }), b);
   else if (d.edit) { edit = 1; S.nav = 1; S.at = null; S.view = d.edit; shut(); }
   else if (d.undo) store(S.look + '/' + d.undo, null).finally(() => { delete MINE[S.look + '/' + d.undo]; openBook('art'); });
