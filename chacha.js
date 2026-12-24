@@ -135,7 +135,7 @@ const SPIRIT = (() => { const all = {}, stills = {}; let beat = 0;
   function tick(dt, t) { now = t; const cv = $(ROOT)?.querySelector('canvas'); if (!cv) { last = null; return; } const e = cv.dataset.e, r = cv.getBoundingClientRect(), k = r.height / BH || 1, mood = moodOf(e), M = { ...BASE, ...LOOK.base, ...MOOD[mood] };
     if (RM) { const key = mood + '|' + cv.width; if (cv.dataset.k === key) return; cv.dataset.k = key; for (const n of NAMES) p[n] = M[n]; look = [0, 0]; for (const n in sp) sp[n] = [0, 0]; return draw(cv, 0, mood); }
     // 身體在畫面上的移動,會帶動耳朵、葉子和披風
-    const at = [r.left + r.width / 2, r.top + r.height / 2]; if (last && dt > 0 && Math.hypot(at[0] - last[0], at[1] - last[1]) < 260) vel = vel.map((q, i) => mix_(q, cl((at[i] - last[i]) / dt / k, -900, 900), .35)); else vel = [0, 0]; last = at; walk = mix_(walk, cl(Math.abs(vel[0]) / 130 - .15, 0, 1), 1 - Math.exp(-dt * 9));
+    const at = [r.left + r.width / 2, r.top + r.height / 2]; if (last && dt > 0 && Math.hypot(at[0] - last[0], at[1] - last[1]) < 260) vel = vel.map((q, i) => mix_(q, cl((at[i] - last[i]) / dt / k, -900, 900), .35)); else if (dt > 0) vel = [0, 0]; last = at; walk = mix_(walk, cl(Math.abs(vel[0]) / 130 - .15, 0, 1), 1 - Math.exp(-dt * 9));
     for (const n of NAMES) { const f = n === 'open' || n === 'mouth' || n === 'arc' ? 420 : n === 'sit' ? 60 : 190, d = n === 'sit' ? 14 : n === 'open' || n === 'arc' ? 36 : 17; let to = M[n]; for (let q = dt; q > 0; q -= 1 / 120) { const h = Math.min(q, 1 / 120); v[n] += ((to - p[n]) * f - v[n] * d) * h; p[n] += v[n] * h; } }
     // 眼神:先看正在發生的事,再看你的手,沒事就自己東張西望
     forceT -= dt; eyeT -= dt; for (const k in fxT) { fxT[k] -= dt; fq[k] = mix_(fq[k] || 0, fxT[k] > 0 ? 1 : 0, 1 - Math.exp(-dt * 3.5)); if (fxT[k] <= 0 && fq[k] < .01) { delete fxT[k]; delete fq[k]; } } if (E('fizz') > .5 && (hic -= dt) < 0) { hic = rndT(1.4, 3); v.mouth += 9; sp.cr[1] += 8; v.lift += 5; for (let i = 0; i < 5; i++) bits.push({ k: '*', x: Math.random() * 90 - 45, y: -270, vx: Math.random() * 120 - 60, vy: -60 - Math.random() * 60, l: 1.2, L: 1.2, s: 1, r: .8 }); }
@@ -166,6 +166,9 @@ const SPIRIT = (() => { const all = {}, stills = {}; let beat = 0;
   return { html, tick, pose, MOOD, effect: (k, sec = 14) => { fxT[k] = sec; if (RM) fq[k] = 1; if (k === 'fizz') hic = .3; }, get effects() { return Object.keys(fxT); }, mood: (m, sec = 2) => { force = m; forceT = sec; }, look: (xy, sec = 1.5) => { eyeTo = xy; eyeT = sec; }, get now() { return force && forceT > 0 ? force : act; } };
  }
  for (const k in LOOKS) all[k] = make(k, k === 'chacha' ? 'cha' : 'pal-' + k);
+ // 畫面重畫會換上新的空白畫布。瀏覽器顯示之前先補畫,精靈才不會消失一格
+ const blank = 'canvas[data-kind]:not([data-still])';
+ new MutationObserver(l => { if (l.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches(blank) || n.querySelector(blank))))) for (const k in all) all[k].tick(0, performance.now() / 1000); }).observe(document.body, { childList: true, subtree: true });
  // kind 省略時是茶茶。mood / look:讓牠做某個表情、看某個地方幾秒
  return { html: (e, h, kind = 'chacha') => all[kind].html(e, h), tick: (dt, t) => { beat++; let i = 0; for (const k in all) { const a = all[k]; a.owed = (a.owed || 0) + dt; if (k === 'chacha' || (beat + i++) % 2) { a.tick(Math.min(.05, a.owed), t); a.owed = 0; } } for (const cv of document.querySelectorAll('canvas[data-still]:not([data-done])')) { cv.dataset.done = 1; (stills[cv.dataset.kind] ||= make(cv.dataset.kind, '-')).pose(cv, cv.dataset.e); } },
   // 不會動的一張(圖鑑清單用,可以同時很多張);live:另一個會動的本人,放在 id 為 live-<代號> 的元素裡

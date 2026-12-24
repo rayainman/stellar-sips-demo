@@ -108,7 +108,7 @@ const BOOK = (() => {
 })();
 document.getElementById('book').setAttribute('aria-label', T`圖鑑`);
 const openBook = (p = 'list', k) => BOOK.open(p, k);
-function shut() { BOOK.stop(); page = null; for (const w of ['world', 'hud', 'say']) $(w).inert = false; $('book').className = ''; $('book').innerHTML = ''; draw(); $('bookb')?.focus(); }
+function shut() { BOOK.stop(); page = null; for (const w of ['world', 'hud', 'say']) $(w).inert = false; $('book').className = ''; $('book').innerHTML = ''; draw(); if (!RM) $('flash').animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }); $('bookb')?.focus(); }
 function report() { const c = k => S.log.filter(l => l[1] === k).length, m = t => ((t - S.start) / 60000).toFixed(1), sep = LANG === 'zh-Hant' ? '、' : ', ';
   return [T`第五版（風格：${T(styleOfLook().name)}）。玩了 ${S.log.length ? m(S.log.at(-1)[0]) : 0} 分鐘`, T`飲料 ${S.book.length} 種，試作 ${c('試作')}，正式製作 ${c('正式製作')}`, T`最高分：${S.book.map(b => T`${T(b.name)} ${best(b)}（${b.log.length} 杯）`).join(sep) || T`無`}`, T`開店 ${c('開店')}，認識的常客：${Object.keys(S.visits).map(i => guest(i)?.name).filter(Boolean).join(sep) || T`無`}`, T`和茶茶：聞 ${c('請茶茶聞')}，分享 ${c('分享飲料')}，摸頭 ${c('摸摸頭')}，玩 ${c('玩耍')}，聊天 ${c('聊天')}，牠來找你 ${c('茶茶來找你')}`, T`探索 ${c('探索')}，請古樹喝 ${c('請古樹喝')}，新星圖：${S.end ? T`是` : T`否`}`, '', ...S.log.map(l => T`${m(l[0])} 分　${T(l[1])}　${T(l[2])}`)].join('\n'); }
 const copy = (t, b) => navigator.clipboard.writeText(t).then(() => b.textContent = T`已複製`, () => b.textContent = T`這個瀏覽器不讓我複製`);
