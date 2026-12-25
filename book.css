@@ -47,3 +47,5 @@ html:lang(en) #book .tall input#name{font-size:19px}
 .tall .chips{gap:4px}.tall .chips button{flex:1 1 auto;min-width:30px;padding:3px 4px;font-size:15.5px;white-space:nowrap}.tall .chips .m{flex:1 1 0;max-width:52px}.tall .chips .m svg,.tall .chips .m img{width:28px}.person h2{text-align:center}
 @media(max-width:380px){.tall .tabs button{font-size:15px;border-width:2px}}
 @media(max-height:640px) and (max-width:640px){.pg .grid svg{width:56px}.tall .pg .in{font-size:17px;padding-top:14px}}
+/* 手機橫拿:書籤縮短排滿書的高度,換圖與闔上放到左邊 */
+@media(max-height:560px){.wide .head{display:block}.wide .head>.pic{width:62px;margin-bottom:8px}.wide .tabs{top:6px;gap:4px}.wide .tabs button{height:calc((var(--bh) - 34px)/6);font-size:16px}.wide .tools,html:lang(en) .wide .tools{right:auto;left:-64px;top:0;bottom:auto}}

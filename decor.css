@@ -7,7 +7,7 @@
 .nightstars{position:absolute;inset:0 0 46%;pointer-events:none;opacity:var(--d-star,0)}.pane .nightstars{inset:0 0 40%}.nightstars i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:#fffbe0;box-shadow:0 0 6px 1px #fff6c4aa}
 .homeBg~.veil.out,.homeBg .veil.out{opacity:.62}
 /* 裝飾 */
-#decoW,#decoC{position:absolute;inset:0;pointer-events:none}#decoW{z-index:0}#decoC{z-index:1}
+#decoW,#decoR,#decoC{position:absolute;inset:0;pointer-events:none}#chest.away{transform:translateY(100%);transition:transform .16s;pointer-events:none}#decoW{z-index:0}#decoC{z-index:1}
 .deco{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;min-width:44px;min-height:44px;display:grid;align-content:end}.deco>svg,.deco>img{overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px #2a103055)}.deco.k-hang>svg,.deco.k-hang>img{transform-origin:50% 0}.deco .cord{position:absolute;left:calc(50% - 1.5px);bottom:99%;width:3px;background:#4b342b;pointer-events:none}
 .lit{position:absolute;left:50%;top:45%;translate:-50% -50%;width:420%;aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#ffb866a0,#ffb8663d 45%,#ffb86600);mix-blend-mode:screen;opacity:calc(.45 + var(--d-star,0)*.55)}.lit.cool{background:radial-gradient(closest-side,#c8dcff88,#c8dcff2e 45%,#c8dcff00)}.deco.off .lit{display:none}.deco.off>svg .bulb{filter:brightness(.62) saturate(.6)}
 #crate{position:absolute;z-index:3;width:64px;height:84px;touch-action:none;translate:-50% 0;transform-origin:50% -40px}#crate .cord{position:absolute;left:calc(50% - 1.5px);bottom:88%;height:60vh;width:3px;background:#4b342b;pointer-events:none}#crate.over,#hold.over{filter:drop-shadow(0 0 10px #fff3b0) drop-shadow(0 0 18px #ffe28a)}

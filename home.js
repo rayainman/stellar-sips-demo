@@ -100,7 +100,7 @@ void main(){
   const N = 18, cord = document.createElement('canvas'), g = cord.getContext('2d'); cord.id = 'cord'; let R = null, held = null, len = 0, spark = 0, shown = 0, creak = 0;
   const unit = () => Math.min(1.35, Math.max(.85, Math.min(W / 390, H / 720)));
   const anchor = () => { const p = onShip(spot().from); p[0] = Math.min(p[0], W - 62 * unit()); return p; };
-  const rest = () => Math.max(70, Math.min(150 * unit(), H - ($('say')?.offsetHeight || 90) - 80 - anchor()[1]));
+  const rest = () => Math.min(Math.max(24, H - 34 * unit() - anchor()[1]), Math.max(70, Math.min(150 * unit(), H - ($('say')?.offsetHeight || 90) - 80 - anchor()[1])));
   function rope(dt, t) { const u = unit(), A = anchor(), Z = onShip(spot().socket), L0 = rest(); if (!R) { len = L0; R = Array.from({ length: N }, (_, i) => ({ x: A[0] + (RM ? 0 : i * 3), y: A[1] + i * L0 / (N - 1), a: A[0] + (RM ? 0 : i * 1.5), b: A[1] + i * L0 / (N - 1) })); }
     const joined = S.nav, E = R[N - 1], d = Math.hypot(E.x - Z[0], E.y - Z[1]); let to = null;
     if (joined) to = Z; else if (held) { const pull = Math.max(0, 1 - d / (120 * u)), m = pull * pull * .8; to = [held[0] + (Z[0] - held[0]) * m, held[1] + (Z[1] - held[1]) * m]; }
